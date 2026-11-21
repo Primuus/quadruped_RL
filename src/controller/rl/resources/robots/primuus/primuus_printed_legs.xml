@@ -98,7 +98,7 @@
   <worldbody>
     <!--body.quat 与 joint.ref 成对补偿：默认加载即为 home，外部关节角仍与 URDF / YAML 一致。-->
     <body name="base_link" pos="0 0 0.31212" childclass="primuus">
-      <inertial pos="0.00694057390579392 -2.05071386552569E-07 -0.0112955170442756" mass="5.23587068482454" fullinertia="0.00751609551085018 0.0153383867968764 0.0165636657600055 1.17149366176653E-17 -8.67878106322231E-18 4.49664047226623E-19" />
+      <inertial pos="0.00694057390579392 -2.05071386552569E-07 -0.0112955170442756" mass="4.418" fullinertia="0.00751609551085018 0.0153383867968764 0.0165636657600055 1.17149366176653E-17 -8.67878106322231E-18 4.49664047226623E-19" />
       <freejoint name="floating_base" />
       <geom type="mesh" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" mesh="base_link" class="primuus_visual" name="base_link_visual" />
       <geom type="mesh" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" mesh="base_link_collision_hull" class="primuus_collision" name="base_link_collision" contype="2" conaffinity="963" />
