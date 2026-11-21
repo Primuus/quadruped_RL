@@ -1,7 +1,4 @@
-<mujoco model="primuus stairs review">
-  <include file="../robots/primuus/primuus.xml" />
-  <!-- 本体mesh文件仍由robots/primuus维护，路径相对于本场景。 -->
-  <compiler meshdir="../robots/primuus" />
+<mujoco model="stairs">
   <statistic center="1.0 0 0.2" extent="3.2" />
   <visual>
     <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />

@@ -1,7 +1,4 @@
-<mujoco model="primuus limit_frame review">
-  <include file="../robots/primuus/primuus.xml" />
-  <!-- 本体mesh文件仍由robots/primuus维护，路径相对于本场景。 -->
-  <compiler meshdir="../robots/primuus" />
+<mujoco model="limit frame">
   <statistic center="0.9 0 0.15" extent="3.0" />
   <visual>
     <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />

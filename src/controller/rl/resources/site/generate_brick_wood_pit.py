@@ -107,10 +107,10 @@ def generate(output):
     save(assets_root, output/'brick_wood_pit_assets.xml')
     save(geometry, output/'brick_wood_pit.xml')
 
-    source = Path(__file__).resolve().parent/'scene_primuus_high_wall.xml'
+    source = Path(__file__).resolve().parent/'scene_high_wall.xml'
     scene = ET.parse(source).getroot()
-    scene.set('model', 'primuus brick wood pit review')
-    scene.insert(2, ET.Element('include', file='brick_wood_pit_assets.xml'))
+    scene.set('model', 'brick wood pit')
+    scene.insert(0, ET.Element('include', file='brick_wood_pit_assets.xml'))
     scene.find('statistic').set('center', '1.7 0.4 0.12')
     scene.find('statistic').set('extent', '4.5')
     world = scene.find('worldbody')
@@ -120,7 +120,7 @@ def generate(output):
     for element in scene.iter():
         for key, value in list(element.attrib.items()):
             element.set(key, value.replace('high_wall_ground', 'brick_wood_pit_ground'))
-    save(scene, output/'scene_primuus_brick_wood_pit.xml')
+    save(scene, output/'scene_brick_wood_pit.xml')
 
 
 if __name__ == '__main__':

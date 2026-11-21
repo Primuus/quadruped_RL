@@ -48,6 +48,8 @@ DEFAULT_DEFAULT_ANGLES = np.array(
     dtype=np.float32,
 )  # action=0 时的默认关节角，当前对应 Go2
 DEFAULT_POLICY_PATH = 'models/go2/policy_1.pt'  # 默认 Go2 策略路径
+DEFAULT_ROBOT_XML_PATH = 'resources/robots/go2/go2.xml'  # 省略模型配置时的机器人本体
+DEFAULT_SCENE_XML_PATH = 'resources/site/flat.xml'  # 省略模型配置时的共享平地
 DEFAULT_KPS = np.full(12, 20.0, dtype=np.float32)  # 默认比例增益，当前对应 Go2
 DEFAULT_KDS = np.full(12, 0.5, dtype=np.float32)  # 默认微分增益，当前对应 Go2
 DEFAULT_COMMAND_INIT = np.array([0.5, 0.0, 0.0], dtype=np.float32)  # 默认初始速度命令 [vx, vy, yaw_rate]
@@ -129,7 +131,7 @@ class RobotRLConfig:
     robot_name: str  # 机器人名称，用于区分 Go2 或后续其他四足机器人
     package_root: Path  # 包根目录
     policy_path: Path  # 策略权重文件路径
-    xml_path: Path  # MuJoCo 场景文件路径
+    xml_path: Path | None  # 已组装的 MJCF；可由 --xml-path 覆盖
     simulation_duration: float  # 仿真总时长 [s]；0 表示不限时
     simulation_dt: float  # 仿真步长 [s]
     control_decimation: int  # 一个动作持续的仿真步数
@@ -167,6 +169,8 @@ class RobotRLConfig:
     motion_limits: MotionCommandLimits | None = None  # 后退、斜移、边走边转的独立训练上限
     keyboard_backward_speed_levels: np.ndarray | None = None  # 各档后退速度绝对值 [m/s]
     command_transition: CommandTransitionConfig = CommandTransitionConfig()  # 策略周期内的参考指令过渡
+    robot_xml_path: Path | None = None  # 机器人本体 MJCF
+    scene_xml_path: Path | None = None  # 独立场景 MJCF
 
     @classmethod
     def from_yaml(
@@ -197,11 +201,15 @@ class RobotRLConfig:
             if policy_path is not None
             else _resolve_path(package_root, raw.get('policy_path', DEFAULT_POLICY_PATH))
         )
-        xml_path = (
-            Path(xml_path).expanduser().resolve()
-            if xml_path is not None
-            else _resolve_path(package_root, raw.get('xml_path', 'resources/robots/go2/scene_flat.xml'))
-        )
+        model_xml = raw.get('xml_path')
+        robot_xml = raw.get('robot_xml_path')
+        scene_xml = raw.get('scene_xml_path')
+        if xml_path is not None:
+            model_xml = Path(xml_path).expanduser().resolve()
+            robot_xml = scene_xml = None
+        elif model_xml is None and robot_xml is None and scene_xml is None:
+            robot_xml = DEFAULT_ROBOT_XML_PATH
+            scene_xml = DEFAULT_SCENE_XML_PATH
 
         num_actions = int(raw.get('num_actions', len(DEFAULT_JOINT_NAMES)))
         num_one_step_obs = int(raw.get('num_one_step_obs', DEFAULT_NUM_ONE_STEP_OBS))
@@ -243,7 +251,9 @@ class RobotRLConfig:
             robot_name=robot_name,
             package_root=package_root,
             policy_path=policy_path,
-            xml_path=xml_path,
+            xml_path=_resolve_path(package_root, model_xml) if model_xml is not None else None,
+            robot_xml_path=_resolve_path(package_root, robot_xml) if robot_xml is not None else None,
+            scene_xml_path=_resolve_path(package_root, scene_xml) if scene_xml is not None else None,
             simulation_duration=float(
                 raw.get('simulation_duration', 0.0)
                 if simulation_duration is None else simulation_duration
@@ -306,8 +316,15 @@ class RobotRLConfig:
             raise ValueError('robot_name must not be empty')
         if not self.policy_path.is_file():
             raise ValueError(f'policy_path does not exist: {self.policy_path}')
-        if not self.xml_path.is_file():
-            raise ValueError(f'xml_path does not exist: {self.xml_path}')
+        if self.xml_path is not None:
+            if self.robot_xml_path is not None or self.scene_xml_path is not None:
+                raise ValueError('Use xml_path or the robot_xml_path and scene_xml_path pair')
+            model_paths = (('xml_path', self.xml_path),)
+        else:
+            model_paths = (('robot_xml_path', self.robot_xml_path), ('scene_xml_path', self.scene_xml_path))
+        for name, path in model_paths:
+            if path is None or not path.is_file():
+                raise ValueError(f'{name} must point to a model XML file: {path}')
         if self.simulation_joint_dynamics_path is not None and not self.simulation_joint_dynamics_path.is_file():
             raise ValueError(f'simulation_joint_dynamics_path does not exist: {self.simulation_joint_dynamics_path}')
         if not np.isfinite(self.simulation_duration) or self.simulation_duration < 0.0:

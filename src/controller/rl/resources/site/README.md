@@ -1,27 +1,29 @@
 # 场地模型
 
-此目录集中存放场地与独立障碍资源。机器人机械定义仍在`../robots/`中维护。
+此目录集中存放独立场景和障碍几何。运行配置通过 `robot_xml_path` 选择机器人本体，通过 `scene_xml_path` 选择本目录的场景。
 
 | 文件 | 用途 |
 | --- | --- |
-| `ROBOCON2027.xml` | 原始完整比赛场景；保留原Go2引用、障碍布局和物理设置，仅调整迁移后的引用与网格路径 |
+| `flat.xml` | 共用平地、地面接触参数、灯光和视角 |
+| `ROBOCON2027.xml` | 完整比赛场地，保留原有障碍布局和场地物理设置 |
 | `stairs.xml` | 独立台阶几何片段，在MJCF的`worldbody`或静态`body`内include，不包含机器人、地面或全局物理设置 |
-| `scene_primuus_stairs.xml` | Primuus台阶审核场景，包含本体、台阶、地面、灯光和视角 |
-| `narrow_bridge.xml` / `scene_primuus_narrow_bridge.xml` | 单木桥几何片段 / Primuus单木桥审核场景 |
-| `ramp.xml` / `ramp_assets.xml` / `scene_primuus_ramp.xml` | 斜坡及顶部平台几何 / 斜坡网格定义 / Primuus斜坡审核场景 |
-| `high_wall.xml` / `scene_primuus_high_wall.xml` | 高墙几何片段 / Primuus高墙审核场景 |
-| `limit_frame.xml` / `scene_primuus_limit_frame.xml` | 限高框架几何片段 / Primuus限高框架审核场景 |
-| `stepping_stones.xml` / `scene_primuus_stepping_stones.xml` | 梅花桩几何片段 / Primuus梅花桩审核场景 |
-| `brick_wood_pit.xml` / `brick_wood_pit_assets.xml` / `scene_primuus_brick_wood_pit.xml` | 砖木坑几何 / 填充底层网格 / Primuus砖木坑审核场景 |
+| `scene_stairs.xml` | 台阶场景，包含台阶、地面、灯光和视角 |
+| `narrow_bridge.xml` / `scene_narrow_bridge.xml` | 单木桥几何片段 / 单木桥场景 |
+| `ramp.xml` / `ramp_assets.xml` / `scene_ramp.xml` | 斜坡及顶部平台几何 / 斜坡网格定义 / 斜坡场景 |
+| `high_wall.xml` / `scene_high_wall.xml` | 高墙几何片段 / 高墙场景 |
+| `limit_frame.xml` / `scene_limit_frame.xml` | 限高框架几何片段 / 限高框架场景 |
+| `stepping_stones.xml` / `scene_stepping_stones.xml` | 梅花桩几何片段 / 梅花桩场景 |
+| `brick_wood_pit.xml` / `brick_wood_pit_assets.xml` / `scene_brick_wood_pit.xml` | 砖木坑几何 / 填充底层网格 / 砖木坑场景 |
 | `generate_brick_wood_pit.py` | 按固定尺寸生成砖木坑资源与场景 |
-| `tire_array.xml` / `tire_array_assets.xml` / `scene_primuus_tire_array.xml` | 轮胎阵几何 / 凸扇段网格 / Primuus轮胎阵审核场景 |
-| `obstacles.xml` / `obstacles_assets.xml` | 通用低障碍、台阶、斜坡及矮块；由`../robots/primuus/scene_obstacles.xml`加载 |
+| `tire_array.xml` / `tire_array_assets.xml` / `scene_tire_array.xml` | 轮胎阵几何 / 凸扇段网格 / 轮胎阵场景 |
+| `obstacles.xml` / `obstacles_assets.xml` / `scene_obstacles.xml` | 通用低障碍、台阶、斜坡及矮块场景及其几何和网格 |
+| `scene_box_obstacles.xml` | 横条和高低方块组成的场景 |
 
 完整场景用于保留场地来源，当前Primuus开发和审核使用独立场景。其余障碍尚未逐项审核，不能将整场文件视为全部满足规则的已核定模型。
 
 ## obstacles综合场景
 
-`../robots/primuus/scene_obstacles.xml`加载Primuus本体和本目录的`obstacles.xml`、`obstacles_assets.xml`。
+`scene_obstacles.xml` 加载本目录的 `obstacles.xml` 和 `obstacles_assets.xml`。
 这是后续复杂地形训练配套的通用障碍场景，尺寸不表示比赛规则要求。
 机器人初始位置为原点，面向+X；障碍前方保留平地。
 
@@ -36,12 +38,10 @@
 各障碍为静态实体，接触参数沿用Primuus平地场景；不增加隐形踏板或护栏。
 可整体移动或旋转包含几何的父body，修改后重新加载场景生效。
 
-在部署工程根目录运行：
+在 Primuus 运行配置中选择该场景，再使用配置指定的策略和本体。
 
-```bash
-python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
-  --config src/controller/rl/config/primuus.yaml \
-  --xml-path src/controller/rl/resources/robots/primuus/scene_obstacles.xml
+```yaml
+scene_xml_path: resources/site/scene_obstacles.xml
 ```
 
 训练工程通过`train_primuus.py --task primuus_obstacles`选择障碍任务，实际使用Isaac Gym生成的随机凸块/凹陷、正反台阶和正反坡网格。
@@ -211,7 +211,7 @@ MuJoCo的box `size`为半尺寸；三个箱体均从地面向上填实，接缝�
 
 复用时在主MJCF顶层include `brick_wood_pit_assets.xml`，在静态父body内include `brick_wood_pit.xml`。
 网格顶点内嵌于资源文件，方块使用MJCF `replicate`展开为具名静态geom，需要支持该元素的MuJoCo版本。
-可从工程根目录重新生成，尺寸和排列参数在生成器内维护；场景外观模板来自同目录的`scene_primuus_high_wall.xml`：
+可从工程根目录重新生成。尺寸和排列参数在生成器内维护，场景外观模板来自同目录的 `scene_high_wall.xml`。
 
 ```bash
 python3 -B src/controller/rl/resources/site/generate_brick_wood_pit.py
@@ -219,26 +219,20 @@ python3 -B src/controller/rl/resources/site/generate_brick_wood_pit.py
 
 ## 查看与加载策略
 
-在`quadruped`工程根目录查看几何：
+在 `quadruped` 工程根目录可单独查看台阶场景几何。
 
 ```bash
 python3 -m mujoco.viewer \
-  --mjcf=src/controller/rl/resources/site/scene_primuus_stairs.xml
+  --mjcf=src/controller/rl/resources/site/scene_stairs.xml
 ```
 
-裸Viewer不运行PD或策略，播放后的自由下落不能作为策略表现判断。加载现有Primuus策略：
+要在台阶场景加载 Primuus 或打印腿策略，在对应 YAML 中设置场景路径。
 
-```bash
-python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
-  --config src/controller/rl/config/primuus.yaml \
-  --xml-path src/controller/rl/resources/site/scene_primuus_stairs.xml
+```yaml
+scene_xml_path: resources/site/scene_stairs.xml
 ```
 
-`--xml-path`只替换场景，策略路径、关节顺序、PD和观测仍由Primuus配置决定。
-其他场景将上述命令中的`scene_primuus_stairs.xml`替换为`scene_primuus_narrow_bridge.xml`、
-`scene_primuus_ramp.xml`、`scene_primuus_high_wall.xml`、`scene_primuus_limit_frame.xml`、
-`scene_primuus_stepping_stones.xml`、`scene_primuus_tire_array.xml`或`scene_primuus_brick_wood_pit.xml`即可。
-已有平地策略不保证具备越障能力。默认`primuus.yaml`继续指向平地，审核场景通过命令显式选择。
+用 `--config` 启动对应 YAML。切换 `scene_xml_path` 可选择表中的其他场景。`robot_xml_path` 指定本体，策略路径、关节顺序、PD 和观测也由同一运行配置决定。默认的原版和打印腿配置均使用 `flat.xml`。
 
 ## 后续训练接入
 

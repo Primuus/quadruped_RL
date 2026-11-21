@@ -7,8 +7,9 @@ robot_name: primuus_printed_legs
 # Primuus 专用 TorchScript / ONNX 策略路径，禁止复用 Go2 策略
 # 正式 RL 入口会拒绝不存在的策略文件，不会静默回退到 Go2
 policy_path: models/primuus/policy.pt
-# 平地场景，内部引用 Primuus 打印腿资产
-xml_path: resources/robots/primuus/scene_printed_legs_flat.xml
+# 机器人本体与场景分别选择，场景可由其他机器人复用。
+robot_xml_path: resources/robots/primuus/primuus_printed_legs.xml
+scene_xml_path: resources/site/flat.xml
 # 仅 MuJoCo 使用的统一关节损耗定义；运行时替换原生关节摩擦和阻尼，不改电机 PD
 simulation_joint_dynamics_path: resources/robots/primuus/joint_dynamics.json
 

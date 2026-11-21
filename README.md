@@ -153,7 +153,7 @@ python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
   --config src/controller/rl/config/primuus.yaml
 ```
 
-Primuus 使用自身平地场景、默认角和 `60 / 1.5` PD。训练物理步长2 ms、部署0.5 ms，两侧策略周期均为20 ms；统一关节损耗只在Python运行器中生效，不改变电机限矩或地面接触模型。
+原版 Primuus 使用 `config/primuus.yaml`，打印腿使用 `config/primuus_printed_legs.yaml`。两份配置的 `robot_xml_path` 选择各自的本体，`scene_xml_path` 指向同一份 `resources/site/flat.xml`，均使用 `60 / 1.5` PD。训练物理步长2 ms、部署0.5 ms，两侧策略周期均为20 ms；统一关节损耗只在Python运行器中生效，不改变电机限矩或地面接触模型。
 
 Primuus默认不限运行时长，关闭窗口或按`Ctrl+C`停止。时长在`src/controller/rl/config/primuus.yaml`的`simulation_duration`中设置：0表示不限时，正数表示仿真秒数；命令行`--duration 30`可临时运行30秒，`--duration 0`表示不限时。
 
@@ -169,14 +169,7 @@ CPU推理默认1线程，可用`--cpu-threads`调整。终端同时显示相邻�
 python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py
 ```
 
-`config/go2.yaml` 选择包含 Go2 模型的 `ROBOCON2027.xml`。临时切换到平地对照场景：
-
-```bash
-python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
-  --xml-path src/controller/rl/resources/robots/go2/scene_flat.xml
-```
-
-场景路径可以通过 YAML 的 `xml_path` 或 `--xml-path` 指定。`ROBOCON2027.xml` 使用平面和静态障碍物构建场地，不依赖外部高度图；场地欧拉角单位为弧度，与 `go2.xml` 一致。切换仿真场景不会改变训练侧地形，也不代表现有策略已经具备越障能力。
+`config/go2.yaml` 将 Go2 本体和 `resources/site/ROBOCON2027.xml` 组合加载。要切换地形，修改运行配置中的 `scene_xml_path`。例如选 `resources/site/flat.xml` 切换到共享平地，或者选 `resources/site/scene_stairs.xml` 使用独立台阶场景。对于已组合的第三方 MJCF，仍可直接指定 `xml_path` 或通过 `--xml-path` 覆盖完整模型。
 
 Go2当前物理步长为2 ms、每10步更新一次策略，策略频率50 Hz。默认高度跌倒检查关闭，但重力投影倾倒检查仍启用；不要把它理解成删除了全部输出保护。
 
@@ -222,16 +215,10 @@ debug是正式运行器的可选输出，不是另一套部署链路。它区分
 不加载策略、不运行PD，只查看Primuus：
 
 ```bash
-python3 -m mujoco.viewer --mjcf=src/controller/rl/resources/robots/primuus/scene_flat.xml
+python3 -m mujoco.viewer --mjcf=src/controller/rl/resources/robots/primuus/primuus.xml
 ```
 
-Primuus综合障碍场景包含低横条、上下台阶、坡道和矮块，可加载策略运行：
-
-```bash
-python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
-  --config src/controller/rl/config/primuus.yaml \
-  --xml-path src/controller/rl/resources/robots/primuus/scene_obstacles.xml
-```
+综合障碍场景 `resources/site/scene_obstacles.xml` 包含低横条、上下台阶、坡道和矮块。将 Primuus 运行配置的 `scene_xml_path` 指向该文件，即可通过相同部署入口加载策略。
 
 场景尺寸、资源职责和配套的Isaac Gym `primuus_obstacles`任务见[场地说明](src/controller/rl/resources/site/README.md#obstacles综合场景)。
 

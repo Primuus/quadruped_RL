@@ -1,6 +1,5 @@
-<mujoco model="primuus obstacles scene">
-  <include file="primuus.xml" />
-  <include file="../../site/obstacles_assets.xml" />
+<mujoco model="obstacles">
+  <include file="obstacles_assets.xml" />
   <statistic center="2.5 0 0.2" extent="6.5" />
   <visual>
     <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />
@@ -18,7 +17,7 @@
     <geom name="floor" type="plane" size="0 0 0.05" material="obstacles_ground"
       friction="0.8 0.005 0.0001" condim="3" margin="0.001" solref="0.002 1" />
     <body name="obstacles">
-      <include file="../../site/obstacles.xml" />
+      <include file="obstacles.xml" />
     </body>
   </worldbody>
 </mujoco>

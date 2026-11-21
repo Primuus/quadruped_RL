@@ -315,5 +315,5 @@ python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
   --config src/controller/rl/config/primuus.yaml
 ```
 
-Primuus配置使用自身平地场景，`--xml-path`可覆盖配置中的场景路径。
+Primuus 配置通过 `robot_xml_path` 选择本体，通过 `scene_xml_path` 选择共享平地或其他独立场景。
 复制命令、双模型工具参数和命名规则见[模型目录](../src/controller/rl/models/README.md)。

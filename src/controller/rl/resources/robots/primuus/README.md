@@ -15,12 +15,11 @@ Primuus资产由URDF、显示网格、碰撞几何、MuJoCo本体和场景组成
 | `collision/convex/` | 49个碰撞OBJ，由URDF/XML共同引用 |
 | `collision/self_collision_exclusions.json` | 20对正常装配接触的命名排除规则 |
 | `primuus.xml` | MuJoCo本体：浮动机身、执行器、虚拟IMU和机械/碰撞数据 |
-| `scene_flat.xml` | 引用本体并加入地面、灯光和相机 |
-| `scene_obstacles.xml` | 引用本体与`../../site/obstacles*.xml`，提供低障碍、台阶、斜坡及矮块场景 |
+| `primuus_printed_legs.xml` | 打印腿本体，沿用原版运动学、网格和碰撞，使用打印腿惯性参数 |
 | `joint_dynamics.json` | 仿真关节损耗的物理单位参数与关节顺序；由Python适配器加载 |
 | `../../../config/primuus.yaml` | 策略路径、关节顺序、PD、默认姿态与观测契约 |
 
-XML网格路径相对于本目录。URDF/XML不会自动同步；修改碰撞、关节坐标或惯量后须同步维护。YAML不定义碰撞几何。
+XML 网格路径相对于本目录。原版和打印腿可在 YAML 中分别指定本体，并共用 [`../../site/flat.xml`](../../site/flat.xml) 或其他独立场景。URDF/XML 不会自动同步；修改碰撞、关节坐标或惯量后须同步维护。
 
 ## 碰撞几何
 
@@ -89,10 +88,10 @@ Primuus的训练与策略部署使用[统一关节损耗](../../../../../../doc/
 在部署工程根目录查看模型：
 
 ```bash
-python3 -m mujoco.viewer --mjcf=src/controller/rl/resources/robots/primuus/scene_flat.xml
+python3 -m mujoco.viewer --mjcf=src/controller/rl/resources/robots/primuus/primuus.xml
 ```
 
-空格暂停。裸Viewer不读取YAML、不运行PD，直接播放后的自由下落不能代表受控站立。默认部署初始机身Z为0.31212 m，Primuus训练复位高度为0.35 m，两者不是高度奖励目标。
+空格暂停。用裸 Viewer 查看本体时，机身处于自由下落状态。机器人与场景的组合、PD 和策略由 RL 入口加载。默认部署初始机身 Z 为0.31212 m，Primuus训练复位高度为0.35 m，两者不是高度奖励目标。
 
 查看碰撞时关闭Geom group 2、开启3，并启用 **Convex Hull**；否则STL可能仍按显示网格渲染。外观材质为浅银灰。
 

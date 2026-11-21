@@ -19,6 +19,7 @@ from rl_controller.commands import limit_velocity_command
 from rl_controller.core.config import RobotRLConfig, default_config_path
 from rl_controller.core.command_reference import CommandReference
 from rl_controller.core.joint_dynamics import JointDynamicsParameters, JenkinsJointFriction
+from rl_controller.core.mujoco_model import load_mujoco_model
 from rl_controller.core.observer import ObservationHistory, RobotState, quat_rotate_inverse
 from rl_controller.core.pd import compute_pd_torques, compute_torques
 from rl_controller.core.policy import load_policy
@@ -67,7 +68,7 @@ class MujocoRLRunner:
         self.cfg = cfg
         self.render_fps = render_fps
         self.status_interval = status_interval
-        self.model = mujoco.MjModel.from_xml_path(str(cfg.xml_path))
+        self.model = load_mujoco_model(cfg)
         self.model.opt.timestep = cfg.simulation_dt
         self.data = mujoco.MjData(self.model)
         self.policy = load_policy(
@@ -462,7 +463,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default='auto',
         help='Policy inference backend. Default: infer from the model file extension.',
     )
-    parser.add_argument('--xml-path', type=Path, default=None, help='Override MuJoCo XML path.')
+    parser.add_argument('--xml-path', type=Path, default=None, help='Override with a complete MuJoCo XML model.')
     parser.add_argument(
         '--duration', type=float, default=None,
         help='Override simulation duration in seconds; 0 runs until stopped.',

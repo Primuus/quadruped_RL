@@ -88,7 +88,7 @@ Go2 MuJoCo 示例配置，负责策略路径、XML、关节/执行器顺序、PD
 
 ### `config/primuus.yaml`
 
-Primuus独立运行配置，引用自身 `scene_flat.xml`、关节名称和默认角。可通过`--xml-path src/controller/rl/resources/robots/primuus/scene_obstacles.xml`选择障碍场景；命令行相对路径以工作目录为基准，工程根目录的完整命令见[场地说明](resources/site/README.md#obstacles综合场景)。部署物理步长0.5 ms、decimation=40，PD 2 kHz；独立训练任务使用2 ms、decimation=10，PD 500 Hz，两侧策略周期均为20 ms。离散接触不保证任意高速冲击零穿入。策略路径由 `policy_path` 指定，正式入口检查文件存在性和观测/动作契约，不能用Go2权重填充以绕过检查。
+Primuus 独立运行配置通过 `robot_xml_path` 选择本体，通过 `scene_xml_path` 选择共享平地或[障碍场景](resources/site/README.md)。`config/primuus_printed_legs.yaml` 选择打印腿本体，并使用相同的平地、策略、关节顺序和控制参数。部署物理步长0.5 ms、decimation=40，PD 2 kHz；独立训练任务使用2 ms、decimation=10，PD 500 Hz，两侧策略周期均为20 ms。离散接触不保证任意高速冲击零穿入。策略路径由 `policy_path` 指定，正式入口检查文件存在性和观测/动作契约，不能用Go2权重填充以绕过检查。
 
 与独立训练任务共用 PD `60 / 1.5`、动作缩放 `0.25` 和每腿默认角 `[0, -0.75, -1.5]`。高度奖励目标为0.28±0.03 m，不是独立的机身高度控制器；默认角也不保证承重后的高度。部署初始机身Z为0.31212 m，训练复位为0.42 m并带关节角扰动，两者不是高度奖励目标。
 
@@ -113,7 +113,7 @@ primuus/policy.onnx
 
 ### `resources/robots/<robot>/`
 
-存放MuJoCo XML、URDF和网格资源。各机器人目录的`scene_flat.xml`提供平地，`scene_obstacles.xml`提供可选障碍场景；Primuus障碍几何维护在`site/obstacles*.xml`。`../../site/ROBOCON2027.xml`保留原完整场地并由Go2 YAML引用。独立障碍与Primuus审核场景统一放在 [`resources/site/`](resources/site/README.md)。
+存放机器人本体的 MuJoCo XML、URDF 和网格。共享平地及各类障碍场景存放在 [`resources/site/`](resources/site/README.md)，由运行配置选择机器人与场景的组合。
 
 Primuus的资源职责见[模型说明](resources/robots/primuus/README.md)。模型包含21个link、12个驱动关节、65个碰撞形状；用圆柱、盒体和凸块近似大腿外壳，保留31 mm代表截面主槽净宽及折膝接触面。显示STL与碰撞代理各司其职，足端与小腿载体独立，质量惯量和机械限位不按代理体积重算。训练侧显式关闭圆柱自动替换胶囊，使两侧尺寸一致。
 
@@ -193,7 +193,7 @@ python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
 
 定义 `RobotRLConfig` 和 MuJoCo 默认配置。加载 YAML 后检查观测维度、历史长度、关节/执行器数量、时步、PD 数组、命令范围、有限值和模型/资源路径。
 
-默认配置路径为本包的 `config/go2.yaml`。YAML中的资源路径相对于RL包目录；CLI显式覆盖路径按当前工作目录解析。先合并CLI覆盖项，再校验最终配置；被覆盖的原始策略或XML路径不要求存在，最终实际使用的文件必须存在。Primuus关节损耗路径也在配置边界检查。
+默认配置路径为本包的 `config/go2.yaml`。`robot_xml_path` 和 `scene_xml_path` 成对选择本体和场景。预先组装的模型可通过 `xml_path` 或 `--xml-path` 指定。YAML 中的资源路径相对于 RL 包目录；CLI 显式覆盖路径按当前工作目录解析。先合并 CLI 覆盖项，再校验最终配置；被覆盖的原始策略或 XML 路径不要求存在，最终实际使用的文件必须存在。Primuus 关节损耗路径也在配置边界检查。
 
 ### `rl_controller/core/observer.py`
 

@@ -1,6 +1,4 @@
-<mujoco model="primuus brick wood pit review">
-  <include file="../robots/primuus/primuus.xml" />
-  <compiler meshdir="../robots/primuus" />
+<mujoco model="brick wood pit">
   <include file="brick_wood_pit_assets.xml" />
   <statistic center="1.7 0.4 0.12" extent="4.5" />
   <visual>
