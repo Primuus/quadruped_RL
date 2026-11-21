@@ -155,6 +155,16 @@ python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
 
 原版 Primuus 使用 `config/primuus.yaml`，打印腿使用 `config/primuus_printed_legs.yaml`。两份配置的 `robot_xml_path` 选择各自的本体，`scene_xml_path` 指向同一份 `resources/site/flat.xml`，均使用 `60 / 1.5` PD。训练物理步长2 ms、部署0.5 ms，两侧策略周期均为20 ms；统一关节损耗只在Python运行器中生效，不改变电机限矩或地面接触模型。
 
+用 `--scene-path` 为本次启动临时选择场景。打印腿版可以直接加载台阶场景。
+
+```bash
+python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
+  --config src/controller/rl/config/primuus_printed_legs.yaml \
+  --scene-path src/controller/rl/resources/site/scene_stairs.xml
+```
+
+省略 `--scene-path` 时使用 YAML 中的 `scene_xml_path`。CLI 场景路径相对于当前工作目录解析，覆盖仅对本次运行生效。
+
 Primuus默认不限运行时长，关闭窗口或按`Ctrl+C`停止。时长在`src/controller/rl/config/primuus.yaml`的`simulation_duration`中设置：0表示不限时，正数表示仿真秒数；命令行`--duration 30`可临时运行30秒，`--duration 0`表示不限时。
 
 界面同步默认独立运行于60Hz，可用`--render-fps`调整。终端每现实秒显示目标指令、
@@ -169,7 +179,7 @@ CPU推理默认1线程，可用`--cpu-threads`调整。终端同时显示相邻�
 python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py
 ```
 
-`config/go2.yaml` 将 Go2 本体和 `resources/site/ROBOCON2027.xml` 组合加载。要切换地形，修改运行配置中的 `scene_xml_path`。例如选 `resources/site/flat.xml` 切换到共享平地，或者选 `resources/site/scene_stairs.xml` 使用独立台阶场景。对于已组合的第三方 MJCF，仍可直接指定 `xml_path` 或通过 `--xml-path` 覆盖完整模型。
+`config/go2.yaml` 将 Go2 本体和 `resources/site/ROBOCON2027.xml` 组合加载。长期切换默认地形可修改 YAML 的 `scene_xml_path`。对于已组合的第三方 MJCF，可指定 `xml_path` 或使用 `--xml-path` 覆盖完整模型。命令行每次选择 `--scene-path` 或 `--xml-path` 其中一项。
 
 Go2当前物理步长为2 ms、每10步更新一次策略，策略频率50 Hz。默认高度跌倒检查关闭，但重力投影倾倒检查仍启用；不要把它理解成删除了全部输出保护。
 
@@ -218,7 +228,7 @@ debug是正式运行器的可选输出，不是另一套部署链路。它区分
 python3 -m mujoco.viewer --mjcf=src/controller/rl/resources/robots/primuus/primuus.xml
 ```
 
-综合障碍场景 `resources/site/scene_obstacles.xml` 包含低横条、上下台阶、坡道和矮块。将 Primuus 运行配置的 `scene_xml_path` 指向该文件，即可通过相同部署入口加载策略。
+综合障碍场景 `resources/site/scene_obstacles.xml` 包含低横条、上下台阶、坡道和矮块。可通过 `--scene-path` 临时加载该场景，或在 Primuus YAML 中设置 `scene_xml_path` 将其设为默认场景。
 
 场景尺寸、资源职责和配套的Isaac Gym `primuus_obstacles`任务见[场地说明](src/controller/rl/resources/site/README.md#obstacles综合场景)。
 

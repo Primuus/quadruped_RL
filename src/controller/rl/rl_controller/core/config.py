@@ -179,6 +179,7 @@ class RobotRLConfig:
         *,
         policy_path: str | Path | None = None,
         xml_path: str | Path | None = None,
+        scene_path: str | Path | None = None,
         simulation_duration: float | None = None,
         command_init: np.ndarray | list[float] | None = None,
     ) -> 'RobotRLConfig':
@@ -210,6 +211,10 @@ class RobotRLConfig:
         elif model_xml is None and robot_xml is None and scene_xml is None:
             robot_xml = DEFAULT_ROBOT_XML_PATH
             scene_xml = DEFAULT_SCENE_XML_PATH
+        if scene_path is not None:
+            if model_xml is not None:
+                raise ValueError('--scene-path requires robot_xml_path and cannot be used with xml_path')
+            scene_xml = Path(scene_path).expanduser().resolve()
 
         num_actions = int(raw.get('num_actions', len(DEFAULT_JOINT_NAMES)))
         num_one_step_obs = int(raw.get('num_one_step_obs', DEFAULT_NUM_ONE_STEP_OBS))

@@ -463,7 +463,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default='auto',
         help='Policy inference backend. Default: infer from the model file extension.',
     )
-    parser.add_argument('--xml-path', type=Path, default=None, help='Override with a complete MuJoCo XML model.')
+    model_overrides = parser.add_mutually_exclusive_group()
+    model_overrides.add_argument('--xml-path', type=Path, help='Override with a complete MuJoCo XML model.')
+    model_overrides.add_argument('--scene-path', type=Path, help='Override only the scene XML for the configured robot.')
     parser.add_argument(
         '--duration', type=float, default=None,
         help='Override simulation duration in seconds; 0 runs until stopped.',
@@ -527,6 +529,7 @@ def main(argv: list[str] | None = None) -> None:
         config_path,
         policy_path=args.policy_path,
         xml_path=args.xml_path,
+        scene_path=args.scene_path,
         simulation_duration=args.duration,
         command_init=args.command,
     )

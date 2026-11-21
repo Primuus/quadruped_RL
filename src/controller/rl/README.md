@@ -193,7 +193,7 @@ python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
 
 定义 `RobotRLConfig` 和 MuJoCo 默认配置。加载 YAML 后检查观测维度、历史长度、关节/执行器数量、时步、PD 数组、命令范围、有限值和模型/资源路径。
 
-默认配置路径为本包的 `config/go2.yaml`。`robot_xml_path` 和 `scene_xml_path` 成对选择本体和场景。预先组装的模型可通过 `xml_path` 或 `--xml-path` 指定。YAML 中的资源路径相对于 RL 包目录；CLI 显式覆盖路径按当前工作目录解析。先合并 CLI 覆盖项，再校验最终配置；被覆盖的原始策略或 XML 路径不要求存在，最终实际使用的文件必须存在。Primuus 关节损耗路径也在配置边界检查。
+默认配置路径为本包的 `config/go2.yaml`。`robot_xml_path` 和 `scene_xml_path` 成对选择本体和场景。`--scene-path` 仅覆盖本次运行的场景。预先组装的模型可通过 `xml_path` 或 `--xml-path` 指定。YAML 中的资源路径相对于 RL 包目录；CLI 显式覆盖路径按当前工作目录解析。先合并 CLI 覆盖项，再校验最终配置；被覆盖的原始策略或 XML 路径不要求存在，最终实际使用的文件必须存在。Primuus 关节损耗路径也在配置边界检查。
 
 ### `rl_controller/core/observer.py`
 

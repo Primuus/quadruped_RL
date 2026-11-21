@@ -226,13 +226,15 @@ python3 -m mujoco.viewer \
   --mjcf=src/controller/rl/resources/site/scene_stairs.xml
 ```
 
-要在台阶场景加载 Primuus 或打印腿策略，在对应 YAML 中设置场景路径。
+要在台阶场景加载打印腿策略，可以临时指定场景路径。
 
-```yaml
-scene_xml_path: resources/site/scene_stairs.xml
+```bash
+python3 src/controller/rl/rl_controller/deploy_mujoco_rl.py \
+  --config src/controller/rl/config/primuus_printed_legs.yaml \
+  --scene-path src/controller/rl/resources/site/scene_stairs.xml
 ```
 
-用 `--config` 启动对应 YAML。切换 `scene_xml_path` 可选择表中的其他场景。`robot_xml_path` 指定本体，策略路径、关节顺序、PD 和观测也由同一运行配置决定。默认的原版和打印腿配置均使用 `flat.xml`。
+`--config` 指定本体和策略等运行配置。`--scene-path` 可临时选择表中的其他场景，省略时使用 YAML 的 `scene_xml_path`。默认的原版和打印腿配置均使用 `flat.xml`。
 
 ## 后续训练接入
 
