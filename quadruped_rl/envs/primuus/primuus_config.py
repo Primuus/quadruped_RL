@@ -184,3 +184,13 @@ class PrimuusCfgPPO(LeggedRobotCfgPPO):
         max_iterations = 10000
         run_name = 'rough'
         experiment_name = 'primuus'  # checkpoint / 导出文件与 Go2 隔离，不恢复 Go2 权重
+
+
+class PrimuusPrintedLegsCfg(PrimuusCfg):
+    class asset(PrimuusCfg.asset):
+        file = '{QUADRUPED_RL_ROOT_DIR}/resources/robots/primuus/urdf/primuus_printed_legs.urdf'
+
+
+class PrimuusPrintedLegsCfgPPO(PrimuusCfgPPO):
+    class runner(PrimuusCfgPPO.runner):
+        experiment_name = 'primuus_printed_legs'
